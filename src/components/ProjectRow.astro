@@ -1,0 +1,71 @@
+---
+/* One project in a list: the homepage preview and the projects page. The whole row opens the project. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { monthYear } from '../lib/dates';
+import { urls } from '../lib/urls';
+import ExternalLink from './ExternalLink.astro';
+import Icon from './Icon.astro';
+import TechList from './TechList.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Show the start month after the tagline (the projects page does). */
+  showDate?: boolean;
+}
+const { project, showDate = false } = Astro.props;
+const { name, tagline, summary, date, tech, source, demo, images, topics } = project.data;
+const thumb = images[0]!.src;
+const linkClass =
+  'inline-flex min-h-7 items-center gap-icon no-underline hover:underline pointer-coarse:min-h-11';
+---
+
+<article
+  class="group/row link-row grid gap-3 sm:grid-cols-[minmax(0,1fr)_148px] sm:gap-5"
+  data-id={project.id}
+  data-topics={topics.map((t) => t.id).join(' ')}
+>
+  <div>
+    <h3 class="text-title font-semibold tracking-[-0.01em]">
+      <a class="row-link" href={urls.project(project.id)}>
+        {name}
+        <Icon name="arrow-right" class="row-arrow" />
+      </a>
+    </h3>
+    <p class="row-text mb-part text-small text-muted">
+      {tagline}
+      {showDate && (
+        <span class="font-mono text-xs">
+          {' · '}
+          <time datetime={date}>{monthYear(date)}</time>
+        </span>
+      )}
+    </p>
+    <p class="row-text mb-part">{summary}</p>
+    <TechList class="row-text mb-part" label="Built with" items={tech} />
+    <p class="mt-2 flex gap-4 text-small font-medium pointer-coarse:gap-5">
+      <ExternalLink href={source} class={linkClass}>
+        <Icon name="github" />
+        Source<span class="sr-only"> for {name}</span>
+      </ExternalLink>
+      {demo && (
+        <ExternalLink href={demo} class={linkClass}>
+          <Icon name="arrow-up-right" />
+          {project.data.demoLabel}
+          <span class="sr-only"> for {name}</span>
+        </ExternalLink>
+      )}
+    </p>
+  </div>
+  <Image
+    src={thumb}
+    alt=""
+    widths={[148, 296, 560]}
+    sizes="(min-width: 35.0625rem) 148px, 100vw"
+    class:list={[
+      // A filter lifts the image above the row link, so clicks must pass through it to the row.
+      'pointer-events-none -order-1 h-[140px] w-full rounded-md border border-line bg-sunk object-cover saturate-90 group-hover/row:border-line-2 sm:order-none sm:h-[92px] sm:w-[148px]',
+      thumb.height > thumb.width && 'object-[50%_30%]',
+    ]}
+  />
+</article>

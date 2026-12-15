@@ -1,0 +1,10 @@
+[
+  { "id": "systems", "label": "Systems programming", "short": "Systems" },
+  { "id": "dotnet", "label": ".NET and its ecosystem", "short": ".NET" },
+  { "id": "cv-ai", "label": "Computer vision & AI", "short": "Vision & AI" },
+  { "id": "gamedev", "label": "Game development", "short": "Games" },
+  { "id": "web", "label": "Web development", "short": "Web" },
+  { "id": "desktop", "label": "Desktop applications", "short": "Desktop" },
+  { "id": "mobile", "label": "Mobile applications", "short": "Mobile" },
+  { "id": "reversing", "label": "Reverse engineering & internals", "short": "Reversing" }
+]

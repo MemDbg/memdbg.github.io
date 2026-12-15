@@ -1,0 +1,16 @@
+---
+/* One row of a <WatchTable>: a mono label and its value. */
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="grid grid-cols-[6rem_1fr] border-t border-line first:border-t-0 sm:grid-cols-[7.5rem_1fr]">
+  <dt class="border-r border-line bg-sunk px-box py-2 font-mono text-small leading-normal text-muted">
+    {label}
+  </dt>
+  <dd class="min-w-0 px-box py-2">
+    <slot />
+  </dd>
+</div>

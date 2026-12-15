@@ -1,0 +1,108 @@
+---
+/* The homepage: About, then short previews of each part of the site, each with a link to the full page. */
+import CredentialTable from '../components/CredentialTable.astro';
+import EmptyState from '../components/EmptyState.astro';
+import MoreLink from '../components/MoreLink.astro';
+import PostRow from '../components/PostRow.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import Section from '../components/Section.astro';
+import TimelineEntry from '../components/TimelineEntry.astro';
+import About from '../components/home/About.astro';
+import MarkNote from '../components/home/MarkNote.astro';
+import Stack from '../components/home/Stack.astro';
+import { site } from '../data/site';
+import { HOME_POSTS } from '../lib/blog';
+import { HOME_CREDENTIALS } from '../lib/credentials';
+import {
+  getCredentials,
+  getCurrentJob,
+  getInterests,
+  getPosts,
+  getProjects,
+  getTimeline,
+} from '../lib/content';
+import { entryTopics, homeTimeline } from '../lib/experience';
+import { interestTarget } from '../lib/interest-marks';
+import { homeProjects } from '../lib/projects';
+import { urls } from '../lib/urls';
+import Shell from '../layouts/Shell.astro';
+
+const [interests, projects, timeline, credentials, posts, job] = await Promise.all([
+  getInterests(),
+  getProjects(),
+  getTimeline(),
+  getCredentials(),
+  getPosts(),
+  getCurrentJob(),
+]);
+
+const shownProjects = homeProjects(projects);
+const shownTimeline = homeTimeline(timeline);
+const latestPosts = posts.slice(0, HOME_POSTS);
+const topicNames = new Map(interests.map((i) => [i.id, i.data.short]));
+
+const sources = {
+  projects: projects.map((p) => ({ id: p.id, topics: p.data.topics.map((t) => t.id) })),
+  experience: timeline.map((e) => ({ id: e.id, topics: entryTopics(e) })),
+  shown: new Set([...shownProjects, ...shownTimeline].map((x) => x.id)),
+  postTopics: new Set(posts.filter((p) => !p.data.draft).flatMap((p) => p.data.topics.map((t) => t.id))),
+};
+const aboutInterests = interests
+  .filter((i) => !site.hiddenInterests.includes(i.id))
+  .map((i) => ({
+    label: i.data.label,
+    short: i.data.short,
+    target: interestTarget(i.id, sources),
+  }));
+---
+
+<Shell
+  title="MemDbg"
+  description="Portfolio of MemDbg, a software engineer: projects, experience, credentials and writing."
+  module="memdbg"
+  home
+>
+  <About job={job} interests={aboutInterests} />
+
+  <Section id="projects" title="Projects">
+    <MarkNote section="projects" />
+    <div class="-my-3">
+      {shownProjects.map((project) => (
+        <ProjectRow project={project} />
+      ))}
+    </div>
+    <MoreLink href={urls.projects()}>All projects</MoreLink>
+  </Section>
+
+  <Section id="experience" title="Experience">
+    <MarkNote section="experience" />
+    <ol>
+      {shownTimeline.map((entry) => (
+        <TimelineEntry entry={entry} />
+      ))}
+    </ol>
+    <MoreLink href={urls.experience}>Full history</MoreLink>
+  </Section>
+
+  <Stack />
+
+  <Section id="credentials" title="Credentials">
+    <CredentialTable credentials={credentials.slice(0, HOME_CREDENTIALS)} caption="Newest credentials" />
+    <MoreLink href={urls.credentials}>All credentials</MoreLink>
+  </Section>
+
+  <Section id="blog" title="Blog">
+    {latestPosts.length > 0 ? (
+      <>
+        <div class="-my-3">
+          {latestPosts.map((post) => (
+            <PostRow post={post} topicNames={topicNames} />
+          ))}
+        </div>
+        <MoreLink href={urls.blog()}>All posts</MoreLink>
+      </>
+    ) : (
+      <EmptyState icon="notes">No posts yet.</EmptyState>
+    )}
+  </Section>
+</Shell>

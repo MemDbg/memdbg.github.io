@@ -1,0 +1,20 @@
+---
+name: Kawaii Dash
+tagline: Endless runner in C++ and SDL
+summary: I turned a console programming assignment into a C++ endless runner with SDL graphics, threaded obstacle spawning and timed invincibility.
+date: 2023-05
+topics: [gamedev, systems]
+tech: [C++, SDL, Multithreading]
+source: https://github.com/MemDbg/KawaiiDash
+images:
+  - src: ../../assets/projects/kawaii-dash.webp
+    alt: 'Kawaii Dash gameplay: a small character running past obstacles'
+---
+
+I built this C++ endless runner for my Parallel Systems & Multithreading course at university. The assignment only called for a C++ console application that demonstrated concurrency and multithreading. I was bored, so I thought, "Why not make a game with SDL?"
+
+The player starts with three lives and jumps over bins, dogs and birds as the game speeds up. After a hit, a brief period of invincibility gives the player time to recover.
+
+I used SDL for rendering and audio. The main loop handles input, movement and drawing while separate threads spawn obstacles and time effects like the countdown and invincibility.
+
+The source repository omits most of the game assets, so running the game requires those files separately.

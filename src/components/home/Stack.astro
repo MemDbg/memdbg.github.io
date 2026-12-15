@@ -1,0 +1,27 @@
+---
+/* The homepage's Stack section: tools grouped by area. */
+import { site } from '../../data/site';
+import ExternalLink from '../ExternalLink.astro';
+import Section from '../Section.astro';
+---
+
+<Section id="stack" title="Stack">
+  <dl>
+    {site.stack.map((group) => (
+      <div class="grid gap-[0.2rem] border-t border-dashed border-line py-[0.45rem] first:border-t-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4">
+        <dt class="font-mono text-xs/[1.9] text-muted">{group.label}</dt>
+        <dd class="flex flex-wrap gap-x-[0.9rem] gap-y-[0.1rem] text-sm">
+          {group.items.map((item) =>
+            item.url ? (
+              <ExternalLink href={item.url} class="py-[0.1rem]">
+                {item.name}
+              </ExternalLink>
+            ) : (
+              <span class="py-[0.1rem] text-muted">{item.name}</span>
+            ),
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</Section>

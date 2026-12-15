@@ -1,0 +1,21 @@
+---
+/* A row of headline numbers, each over its label, for MDX write-ups.
+   Usage: <Stats items={[{ value: '51', label: 'Respondents' }]} /> */
+interface Props {
+  items: { value: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+
+<dl
+  class="my-5 grid divide-x divide-line rounded-card border border-line bg-panel py-4 text-center"
+  style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+>
+  {items.map(({ value, label }) => (
+    /* The label comes first in the markup, so it is read before its number, but shows below it. */
+    <div class="flex flex-col-reverse justify-end px-1">
+      <dt class="text-xs text-muted">{label}</dt>
+      <dd class="font-mono text-[clamp(1.25rem,4vw,1.8rem)] font-medium text-accent">{value}</dd>
+    </div>
+  ))}
+</dl>

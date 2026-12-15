@@ -1,0 +1,16 @@
+---
+name: Poker-Vision
+tagline: Card recognition with computer vision
+summary: Our team built a camera-based poker hand recognizer. I contributed to the OpenCV reader and integrated two pretrained YOLOv8 models.
+date: 2023-10
+topics: [cv-ai]
+tech: [Python, OpenCV, YOLOv8, OCR]
+source: https://github.com/MemDbg/poker-vision
+images:
+  - src: ../../assets/projects/poker-vision.webp
+    alt: Poker-Vision detecting playing cards on a table, with bounding boxes drawn around each card
+---
+
+Our university team tried two ways to recognize playing cards. In the first version, I worked on camera input and card extraction with OpenCV. I also helped write the OCR code that compared each card's corner with reference images for 13 ranks and 4 suits.
+
+I later integrated two pretrained YOLOv8 models. One finds the cards and the other reads their corners. I also worked on grouping nearby cards into two-card hands and five community cards, then ranking the combinations from high card to royal flush. The YOLOv8 version still had trouble reading tens.

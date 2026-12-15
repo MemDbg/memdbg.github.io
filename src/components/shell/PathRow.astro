@@ -1,0 +1,58 @@
+---
+/* "← back | memdbg / projects / geco" at the top of every page below the homepage.
+   "back" goes one level up. The row stays on one line; the last crumb is shortened with "…". */
+import { urls } from '../../lib/urls';
+import Icon from '../Icon.astro';
+
+export interface Crumb {
+  label: string;
+  /** Omitted for the current page (the last crumb). */
+  href?: string;
+}
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+const up = crumbs.at(-2);
+---
+
+<div class="mb-5 flex min-w-0 items-center">
+  {up?.href && (
+    <a
+      href={up.href}
+      class="group -ml-1 inline-flex min-h-8 shrink-0 items-center gap-icon rounded px-1 font-mono text-xs leading-label font-medium text-text no-underline hover:underline pointer-coarse:min-h-11"
+    >
+      <Icon
+        name="arrow-left"
+        class="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+      />
+      back<span class="sr-only"> to {up.href === urls.home ? 'home' : up.label}</span>
+    </a>
+  )}
+  <nav
+    aria-label="Breadcrumb"
+    class:list={['min-w-0', up?.href && 'ml-[0.6rem] border-l border-line-2 pl-[0.7rem]']}
+  >
+    <ol class="flex items-center font-mono text-xs leading-label text-muted">
+      {crumbs.map((crumb, i) => (
+        <li
+          class:list={[
+            'flex min-h-6 items-center',
+            i > 0 && "before:mx-2 before:text-line-2 before:content-['/']",
+            crumb.href ? 'shrink-0 whitespace-nowrap' : 'min-w-0',
+          ]}
+        >
+          {crumb.href ? (
+            <a href={crumb.href} class="text-muted no-underline hover:text-accent hover:underline">
+              {crumb.label}
+            </a>
+          ) : (
+            <span aria-current="page" class="truncate text-text">
+              {crumb.label}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+</div>

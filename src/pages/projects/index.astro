@@ -1,0 +1,46 @@
+---
+/* /projects: every project, newest first, grouped by year, with a topic filter (?topic=). */
+import PageHead from '../../components/PageHead.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import Section from '../../components/Section.astro';
+import TopicFilter from '../../components/filters/TopicFilter.svelte';
+import { getInterests, getProjects } from '../../lib/content';
+import { topicCounts } from '../../lib/topics';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+const [projects, interests] = await Promise.all([getProjects(), getInterests()]);
+const years = [...new Set(projects.map((p) => p.data.date.slice(0, 4)))];
+const topics = topicCounts(
+  interests.map((i) => ({ id: i.id, short: i.data.short })),
+  projects,
+);
+const labels = Object.fromEntries(interests.map((i) => [i.id, i.data.label]));
+---
+
+<Shell
+  title="Projects — MemDbg"
+  description="Selected projects by MemDbg and collaborators, including a C++ game, an Android thesis app and a computer vision project."
+  module="projects"
+  crumbs={[{ label: 'memdbg', href: urls.home }, { label: 'projects' }]}
+>
+  <PageHead title="Projects" />
+  <TopicFilter
+    client:load
+    topics={topics}
+    total={projects.length}
+    labels={labels}
+    noun={['project', 'projects']}
+  />
+  {years.map((year) => (
+    <Section id={`y${year}`} title={year}>
+      <div class="-my-3">
+        {projects
+          .filter((p) => p.data.date.startsWith(year))
+          .map((project) => (
+            <ProjectRow project={project} showDate />
+          ))}
+      </div>
+    </Section>
+  ))}
+</Shell>

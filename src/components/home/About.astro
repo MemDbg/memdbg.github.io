@@ -1,0 +1,103 @@
+---
+/* The homepage's About section: the intro text and a watch table (work, interests, motto).
+   Interests link to the matching items; see src/lib/interest-marks.ts for where each one leads. */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../../data/site';
+import type { InterestTarget } from '../../lib/interest-marks';
+import ExternalLink from '../ExternalLink.astro';
+import Prose from '../Prose.astro';
+import Section from '../Section.astro';
+import WatchRow from '../WatchRow.astro';
+import WatchTable from '../WatchTable.astro';
+
+interface Props {
+  job: CollectionEntry<'experience'> | undefined;
+  interests: { label: string; short: string; target: InterestTarget }[];
+}
+const { job, interests } = Astro.props;
+const nouns = { projects: ['project', 'projects'], experience: ['entry', 'entries'] } as const;
+---
+
+<Section id="about" title="About">
+  <Prose lead>
+    {site.intro.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </Prose>
+  <WatchTable class="mt-5">
+    {job && (
+      <WatchRow label="work">
+        {job.data.title} ·{' '}
+        {job.data.orgUrl ? <ExternalLink href={job.data.orgUrl}>{job.data.org}</ExternalLink> : job.data.org}{' '}
+        · {job.data.start.slice(0, 4)}–present
+      </WatchRow>
+    )}
+    <WatchRow label="interests">
+      {interests.map(({ label, short, target }, i) => (
+        <>
+          {i > 0 && (
+            <span class="text-muted" aria-hidden="true">
+              {' · '}
+            </span>
+          )}
+          {!target ? (
+            <span>{short}</span>
+          ) : 'href' in target ? (
+            <a href={target.href} class="hover:text-accent">
+              {short}
+            </a>
+          ) : (
+            <a
+              href={`#${target.mark}`}
+              class="hover:text-accent aria-[current]:text-accent"
+              data-mark-section={target.mark}
+              data-mark-ids={target.ids.join(' ')}
+              data-mark-label={label}
+              data-mark-noun={nouns[target.mark][target.ids.length === 1 ? 0 : 1]}
+            >
+              {short}
+            </a>
+          )}
+        </>
+      ))}
+    </WatchRow>
+    <WatchRow label="motto">"{site.motto}"</WatchRow>
+  </WatchTable>
+</Section>
+
+<script>
+  /* Clicking an interest marks the matching rows in its section. The link's own #hash does the
+     scrolling, so the sticky location bar's offset still applies. */
+  const clearMarks = () => {
+    document.querySelectorAll('[data-marked]').forEach((row) => row.removeAttribute('data-marked'));
+    document
+      .querySelectorAll('[data-mark-section][aria-current]')
+      .forEach((link) => link.removeAttribute('aria-current'));
+    document.querySelectorAll<HTMLElement>('[data-mark-note]').forEach((note) => {
+      note.querySelector('[data-mark-status]')!.textContent = '';
+      note.querySelector<HTMLButtonElement>('[data-mark-clear]')!.hidden = true;
+    });
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-mark-section]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const { markSection, markIds = '', markLabel, markNoun } = link.dataset;
+      const section = document.getElementById(markSection!)!;
+      const note = section.querySelector<HTMLElement>('[data-mark-note]')!;
+      const ids = markIds.split(' ');
+      clearMarks();
+      link.setAttribute('aria-current', 'true');
+      ids.forEach((id) => section.querySelector(`[data-id="${id}"]`)?.setAttribute('data-marked', ''));
+      note.querySelector('[data-mark-status]')!.textContent =
+        `Marked ${ids.length} ${markNoun} for ${markLabel}.`;
+      const clear = note.querySelector<HTMLButtonElement>('[data-mark-clear]')!;
+      clear.querySelector('[data-mark-name]')!.textContent = link.textContent!.trim();
+      clear.setAttribute('aria-label', `Clear marks for ${markLabel}`);
+      clear.hidden = false;
+      clear.onclick = () => {
+        clearMarks();
+        link.focus();
+      };
+    });
+  });
+</script>

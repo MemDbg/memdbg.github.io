@@ -1,0 +1,19 @@
+---
+/* A top-level section of a page. Every Section becomes an entry in the offset map and the
+   location bar; the Shell layout fills in its offset (see src/lib/offsets.ts). Markdown makes
+   the same sections from `##` headings (src/markdown/sections.ts); their spacing is in global.css. */
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<section id={id} data-section={title} aria-labelledby={`${id}-h`}>
+  <SectionHeader headingId={`${id}-h`} offsetFor={id}>
+    {title}
+  </SectionHeader>
+  <slot />
+</section>

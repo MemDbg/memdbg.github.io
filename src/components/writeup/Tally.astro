@@ -1,0 +1,42 @@
+---
+/* A score out of a total, for MDX write-ups: the overall count with its caption, then one row of
+   blocks per part (filled for each match). The blocks are decorative; each row's count is text.
+   Usage: <Tally caption="Matched our manual labels" rows={[{ label: 'Charging', matches: 9, total: 9 }]} /> */
+interface Props {
+  caption: string;
+  rows: { label: string; matches: number; total: number }[];
+}
+const { caption, rows } = Astro.props;
+const matches = rows.reduce((sum, row) => sum + row.matches, 0);
+const total = rows.reduce((sum, row) => sum + row.total, 0);
+// Every row gets as many columns as the longest, so the blocks line up across rows.
+const columns = Math.max(...rows.map((row) => row.total));
+---
+
+<figure class="my-5 flex flex-wrap items-center gap-5 rounded-card border border-line bg-panel p-5">
+  <figcaption class="grow">
+    <span class="block font-mono text-[1.8rem] leading-tight font-medium text-accent">
+      {matches}/{total}
+    </span>
+    <span class="text-sm">{caption}</span>
+  </figcaption>
+  <div class="grid grow-[2] grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 text-small">
+    {rows.map(({ label, matches, total }) => (
+      <>
+        <span>{label}</span>
+        <span
+          aria-hidden="true"
+          class="grid gap-1"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: total }, (_, i) => (
+            <span class:list={['h-3 rounded-[2px]', i < matches ? 'bg-accent' : 'bg-line']} />
+          ))}
+        </span>
+        <span class="font-mono">
+          {matches}/{total}
+        </span>
+      </>
+    ))}
+  </div>
+</figure>

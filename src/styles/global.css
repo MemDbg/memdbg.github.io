@@ -1,0 +1,271 @@
+/* Design tokens and base styles for the Symbol Table design.
+   Charcoal with a burgundy undertone and one crimson accent. Geist for reading;
+   JetBrains Mono for addresses, dates and metadata. */
+
+@import 'tailwindcss';
+
+/* Fonts are self-hosted (Fontsource), Latin subset only. */
+@import '@fontsource/geist-sans/latin-400.css';
+@import '@fontsource/geist-sans/latin-500.css';
+@import '@fontsource/geist-sans/latin-600.css';
+@import '@fontsource/geist-sans/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+/* `dark:` follows the site's own theme switch (data-theme on <html>), not only the system setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* no-js:hidden hides a control that only works with JavaScript (Base.astro adds .js to <html>). */
+@custom-variant no-js (&:where(html:not(.js) *));
+
+/* `static`: every token is emitted, because component <style> blocks use them as var(--…) too. */
+@theme static {
+  /* Only the design's own colours exist as utilities (bg-bg, text-muted, border-line, …). */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+
+  /* Light theme (default). The dark values are below. */
+  --color-bg: #fbf8f9;
+  --color-panel: #ffffff;
+  --color-sunk: #f4eef0;
+  --color-line: #e8dde1;
+  --color-line-2: #d9cad0;
+  --color-text: #1c1317;
+  --color-muted: #6b5960;
+  --color-accent: #b0123d;
+  --color-accent-soft: #f9e5ea;
+  --color-focus: #b0123d;
+  /* Text on an accent background. */
+  --color-on-accent: #ffffff;
+  /* The banner's crimson is the same in both themes. */
+  --color-banner: #c8073c;
+
+  --font-sans: 'Geist Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* No ligatures in mono text (`!=` must not turn into ≠). Preflight applies this to code, pre, kbd and samp too. */
+  --font-mono--font-feature-settings: 'liga' 0, 'calt' 0;
+
+  --radius-box: 8px;
+  --radius-card: 12px;
+
+  /* Type scale. Every size keeps the page's 1.6 line height, as the design does; Tailwind's own
+     text-xs and text-sm would otherwise tighten it. Use leading-* where a block needs another. */
+  --text-label: 0.6875rem; /* uppercase column heads */
+  --text-label--line-height: 1.6;
+  --text-xs: 0.75rem; /* mono metadata: dates, tools, offsets */
+  --text-xs--line-height: 1.6;
+  --text-small: 0.8125rem; /* metadata, buttons, the offset map */
+  --text-small--line-height: 1.6;
+  --text-sm: 0.875rem; /* tables, lists */
+  --text-sm--line-height: 1.6;
+  --text-base: 15px;
+  --text-base--line-height: 1.6;
+  --text-title: 1rem; /* item titles: projects, posts, experience */
+  --text-title--line-height: 1.6;
+  --text-heading: 1.0625rem; /* section headings */
+  --text-heading--line-height: 1.6;
+  /* Mono labels standing on their own (column heads, offsets, dates, captions, filter buttons) use
+     the font's natural line height. The design sets them with the CSS `font` shorthand, which resets it. */
+  --leading-label: normal;
+
+  /* Spacing the design uses between Tailwind's 4px steps, named by role so a change happens once.
+     One-off values stay as brackets (mt-[0.6rem]) where they are used. */
+  --spacing-hair: 0.15rem; /* the tightest gap: buttons in a row, a title and the line under it */
+  --spacing-icon: 0.35rem; /* between an icon and its label */
+  --spacing-part: 0.4rem; /* between the parts of a list row: title, tagline, summary, tools */
+  --spacing-box: 0.85rem; /* inside bordered boxes: watch rows, empty messages, buttons */
+
+  /* Layout: a sidebar column from 901px up; below that, a header and a sticky location bar. */
+  --breakpoint-sm: 35.0625rem; /* 561px: below it, rows stack into one column */
+  --breakpoint-sidebar: 56.3125rem;
+  --container-page: 1120px;
+  --container-content: 720px;
+  --spacing-sidebar: 296px;
+  --spacing-gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Syntax colours for code blocks (src/markdown/code-theme.ts). The other three follow the theme. */
+:root {
+  --code-text: var(--color-text);
+  --code-keyword: var(--color-accent);
+  --code-comment: var(--color-muted);
+  --code-string: #1d6a3a;
+  --code-number: #7d4a00;
+  --code-preprocessor: #5a3fb0;
+}
+
+[data-theme='dark'] {
+  --color-bg: #131012;
+  --color-panel: #1a1518;
+  --color-sunk: #1f191c;
+  --color-line: #2d2428;
+  --color-line-2: #3d3237;
+  --color-text: #ece5e8;
+  --color-muted: #a6979d;
+  --color-accent: #f0587b;
+  --color-accent-soft: #3a1a24;
+  --color-focus: #ff8aa5;
+  --color-on-accent: #131012;
+
+  --code-string: #86d6a2;
+  --code-number: #e8b56c;
+  --code-preprocessor: #bba9ff;
+}
+
+/* Element defaults that can't be set with utility classes on one element.
+   Page-level styles (background, text colour, size, smoothing) are utilities on <html>/<body> in Base.astro. */
+@layer base {
+  /* Every section of a page: <Section> and the ones Markdown makes from `##` headings. */
+  section[data-section] {
+    padding-bottom: 2.5rem;
+  }
+  /* No utilities exist for these. Never fake bold: every weight used is a real font file. */
+  body {
+    text-rendering: optimizeLegibility;
+    font-synthesis-weight: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-box);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Link rows (project and post lists): the whole row opens the item's page.
+     The title link (.row-link) is stretched over the row. Text that should stay selectable is marked
+     .row-text and sits above that link; src/scripts/link-rows.ts (loaded by Shell.astro) still opens the page when it is
+     clicked with nothing selected. Other links in the row sit above it too and act on their own. */
+  .link-row {
+    position: relative;
+    margin-inline: -0.75rem;
+    padding: 1rem 0.75rem;
+    border-radius: var(--radius-box);
+  }
+  .link-row:first-child {
+    padding-top: 0.75rem;
+  }
+  .link-row:last-child {
+    padding-bottom: 0.75rem;
+  }
+  /* The divider is drawn inside the row's padding, so it can hide while either neighbour is hovered. */
+  .link-row + .link-row::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: 0.75rem;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .row-link {
+    text-decoration: none;
+  }
+  .row-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-box);
+  }
+  .link-row :is(a:not(.row-link), .row-text) {
+    position: relative;
+    z-index: 1;
+  }
+  .row-text {
+    cursor: pointer;
+  }
+  .row-link:focus-visible {
+    outline: none;
+  }
+  .link-row:has(.row-link:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* Tap feedback on touch screens, where there is no hover. */
+  .link-row:active {
+    background: var(--color-sunk);
+  }
+  /* Inline, so the arrow stays on the title's last line (Tailwind makes every svg a block). */
+  .row-arrow {
+    display: inline-block;
+    margin-left: 0.35rem;
+    color: var(--color-accent);
+    vertical-align: -0.1em;
+  }
+  @media (hover: hover) {
+    .link-row:hover {
+      background: var(--color-sunk);
+    }
+    .link-row:hover::after,
+    .link-row:hover + .link-row::after {
+      opacity: 0;
+    }
+    .link-row:hover .row-link {
+      color: var(--color-accent);
+    }
+    .link-row:hover .row-arrow {
+      translate: 3px 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .link-row {
+      transition: background-color 0.15s;
+    }
+    .row-arrow {
+      transition: translate 0.15s;
+    }
+  }
+
+  /* Interest marks (homepage): an accent bar beside each row that matches the chosen interest.
+     A row can move the bar with --mark-inset. */
+  [data-marked]::before {
+    content: '';
+    position: absolute;
+    inset-block: 1rem;
+    inset-inline-start: var(--mark-inset, 0);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+}
+
+/* Windows high-contrast mode: keep focus visible in the system colour. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .link-row:hover,
+  .link-row:active {
+    outline: 1px solid CanvasText;
+  }
+  .link-row:has(.row-link:focus-visible) {
+    outline-color: Highlight;
+  }
+  .row-arrow {
+    color: LinkText;
+  }
+}

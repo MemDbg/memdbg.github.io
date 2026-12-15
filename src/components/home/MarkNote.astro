@@ -1,0 +1,24 @@
+---
+/* Sits at the top of a section that interest marks can point into (see About.astro).
+   Visually it is just a button that clears the marks; screen readers also hear what was marked.
+   The status line stays in the page (empty) so screen readers notice when it changes. */
+import Icon from '../Icon.astro';
+
+interface Props {
+  section: 'projects' | 'experience';
+}
+const { section } = Astro.props;
+---
+
+<div data-mark-note={section}>
+  <p class="sr-only" aria-live="polite" data-mark-status></p>
+  <button
+    type="button"
+    hidden
+    data-mark-clear
+    class="-mt-1 mb-4 flex min-h-8 w-fit items-center gap-icon rounded-md border border-accent/40 bg-panel px-[0.65rem] text-small font-medium text-accent hover:bg-accent-soft"
+  >
+    <Icon name="close" />
+    <span data-mark-name></span>
+  </button>
+</div>

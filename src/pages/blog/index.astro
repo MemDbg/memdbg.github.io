@@ -1,0 +1,51 @@
+---
+/* /blog: every post, newest first, grouped by year, with a topic filter (?topic=) once there are
+   two posts or more (with one, every topic would show the same post). */
+import EmptyState from '../../components/EmptyState.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostRow from '../../components/PostRow.astro';
+import Section from '../../components/Section.astro';
+import TopicFilter from '../../components/filters/TopicFilter.svelte';
+import { getInterests, getPosts } from '../../lib/content';
+import { topicCounts } from '../../lib/topics';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+const [posts, interests] = await Promise.all([getPosts(), getInterests()]);
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+const topics = topicCounts(
+  interests.map((i) => ({ id: i.id, short: i.data.short })),
+  posts,
+);
+const labels = Object.fromEntries(interests.map((i) => [i.id, i.data.label]));
+const topicNames = new Map(interests.map((i) => [i.id, i.data.short]));
+---
+
+<Shell
+  title="Blog — MemDbg"
+  description="Posts by MemDbg on systems programming, reverse engineering and the projects behind them."
+  module="blog"
+  crumbs={[{ label: 'memdbg', href: urls.home }, { label: 'blog' }]}
+>
+  <PageHead title="Blog" />
+  {posts.length > 1 && (
+    <TopicFilter client:load topics={topics} total={posts.length} labels={labels} noun={['post', 'posts']} />
+  )}
+  {posts.length > 0 ? (
+    years.map((year) => (
+      <Section id={`y${year}`} title={String(year)}>
+        <div class="-my-3">
+          {posts
+            .filter((p) => p.data.date.getUTCFullYear() === year)
+            .map((post) => (
+              <PostRow post={post} topicNames={topicNames} />
+            ))}
+        </div>
+      </Section>
+    ))
+  ) : (
+    <Section id="posts" title="Posts">
+      <EmptyState icon="notes">No posts yet.</EmptyState>
+    </Section>
+  )}
+</Shell>

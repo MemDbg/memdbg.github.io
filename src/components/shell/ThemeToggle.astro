@@ -1,0 +1,49 @@
+---
+/* Switches between light and dark. Both the visible label and the spoken name follow the theme
+   through CSS (dark: variants), so they are right from the first paint with no script.
+   The spoken name contains the visible word, as WCAG 2.5.3 (Label in Name) requires:
+   "Theme: Light. Switch to dark". Two instances exist (sidebar and location bar); one script serves both. */
+import Icon from '../Icon.astro';
+
+interface Props {
+  /** Icon-only, square: the mobile location bar. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class:list={[
+    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-panel text-small font-medium text-muted hover:border-line-2 hover:text-text',
+    compact ? 'size-11' : 'min-h-9 px-3',
+  ]}
+>
+  <Icon name="sun" class="dark:hidden" />
+  <Icon name="moon" class="hidden dark:block" />
+  {compact ? (
+    <>
+      {/* sr-only on the spans themselves: an empty visible wrapper would take a flex slot and push the icon off centre. */}
+      <span class="sr-only dark:hidden">Switch to dark theme</span>
+      <span class="sr-only hidden dark:inline">Switch to light theme</span>
+    </>
+  ) : (
+    <span>
+      <span class="sr-only">Theme: </span>
+      <span class="dark:hidden">
+        Light<span class="sr-only">. Switch to dark</span>
+      </span>
+      <span class="hidden dark:inline">
+        Dark<span class="sr-only">. Switch to light</span>
+      </span>
+    </span>
+  )}
+</button>
+
+<script>
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-theme-toggle]'))
+      window.memdbgTheme.toggle();
+  });
+</script>

@@ -1,0 +1,17 @@
+---
+/* "All projects →": the link under a homepage preview, or to an entry's write-up. */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  class?: string;
+}
+const { href, class: className = 'mt-5' } = Astro.props;
+---
+
+<p class:list={['text-small font-medium', className]}>
+  <a href={href} class="group inline-flex items-center gap-icon no-underline">
+    <slot />
+    <Icon name="arrow-right" class="motion-safe:transition-transform group-hover:translate-x-0.5" />
+  </a>
+</p>

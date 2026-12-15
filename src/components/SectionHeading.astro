@@ -1,0 +1,16 @@
+---
+/* A `##` heading from Markdown or MDX, rendered as its section's header (offset and title).
+   src/markdown/sections.ts has already put it in a <section> and given it these attributes.
+   Pages pass it to <Content components={{ h2: SectionHeading }} />. */
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  id: string;
+  'data-section-id': string;
+}
+const { id, 'data-section-id': sectionId } = Astro.props;
+---
+
+<SectionHeader headingId={id} offsetFor={sectionId}>
+  <slot />
+</SectionHeader>

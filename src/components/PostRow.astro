@@ -1,0 +1,35 @@
+---
+/* One post in a list: the homepage preview and the blog page. The whole row opens the post. */
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../lib/blog';
+import { isoDate } from '../lib/dates';
+import { urls } from '../lib/urls';
+import DraftTag from './DraftTag.astro';
+import Icon from './Icon.astro';
+import TechList from './TechList.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  /** Short names of the interests, by id. */
+  topicNames: Map<string, string>;
+}
+const { post, topicNames } = Astro.props;
+const { title, description, date, topics, draft } = post.data;
+---
+
+<article class="link-row" data-id={post.id} data-topics={topics.map((t) => t.id).join(' ')}>
+  <p class="row-text mb-[0.3rem] font-mono text-xs leading-label text-muted">
+    <time datetime={isoDate(date)}>{isoDate(date)}</time>
+    <span aria-hidden="true"> · </span>
+    {readingTime(post.body)} min read
+    {draft && <DraftTag class="ml-[0.35rem]" />}
+  </p>
+  <h3 class="mb-1 text-title font-semibold tracking-[-0.01em]">
+    <a class="row-link" href={urls.post(post.id)}>
+      {title}
+      <Icon name="arrow-right" class="row-arrow" />
+    </a>
+  </h3>
+  <p class="row-text mb-[0.35rem]">{description}</p>
+  <TechList class="row-text" label="Topics" items={topics.map((t) => topicNames.get(t.id) ?? t.id)} />
+</article>

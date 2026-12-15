@@ -1,0 +1,14 @@
+---
+/* <Highlights items={frontmatter.highlights} /> in a write-up: the entry's highlights, the same
+   ones the timeline lists, wherever the write-up places them. */
+interface Props {
+  items: { text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul>
+  {items.map((item) => (
+    <li>{item.text}</li>
+  ))}
+</ul>

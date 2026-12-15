@@ -1,0 +1,73 @@
+---
+/* One work or education entry: the homepage preview and the experience page.
+   Highlights fold away under a "N highlights" toggle; `open` starts it unfolded. */
+import type { CollectionEntry } from 'astro:content';
+import { period } from '../lib/dates';
+import { hasWriteup } from '../lib/experience';
+import { urls } from '../lib/urls';
+import ExternalLink from './ExternalLink.astro';
+import Icon from './Icon.astro';
+import MoreLink from './MoreLink.astro';
+import TechList from './TechList.astro';
+
+interface Props {
+  entry: CollectionEntry<'experience'>;
+  open?: boolean;
+}
+const { entry, open = false } = Astro.props;
+const { kind, title, org, orgUrl, team, start, end, summary, highlights, tech, alsoCovered } = entry.data;
+const writeup = hasWriteup(entry) ? urls.experienceEntry(entry.id) : undefined;
+const detail = kind === 'education' ? 'Coursework' : team;
+---
+
+<li
+  class="relative border-t border-line py-4 [--mark-inset:-0.85rem] first:border-t-0 first:pt-0 first:before:top-0 last:pb-0"
+  data-id={entry.id}
+>
+  <div class="mb-part flex flex-col-reverse gap-y-hair last:mb-0 sm:flex-row sm:items-baseline sm:gap-x-6 sm:gap-y-[0.35rem]">
+    <div class="min-w-0 flex-1">
+      <h3 class="text-title font-semibold tracking-[-0.01em]">
+        {writeup ? (
+          <a href={writeup} class="group no-underline hover:text-accent">
+            {title}
+            <Icon name="arrow-right" class="row-arrow group-hover:translate-x-[3px]" />
+          </a>
+        ) : (
+          title
+        )}
+      </h3>
+      <p class="text-sm">
+        {orgUrl ? <ExternalLink href={orgUrl}>{org}</ExternalLink> : org}
+        {detail && <span class="text-muted"> · {detail}</span>}
+      </p>
+    </div>
+    <p class="shrink-0 text-right font-mono text-xs leading-normal text-muted tabular-nums">
+      {period(start, end)}
+    </p>
+  </div>
+  {summary && <p class="mb-2 last:mb-0">{summary}</p>}
+  {highlights.length > 0 && (
+    <details class="group mt-[0.35rem] [&>:last-child]:mb-0" open={open}>
+      <summary class="inline-flex min-h-7 cursor-pointer list-none items-center gap-icon rounded text-small font-medium text-accent [&::-webkit-details-marker]:hidden">
+        <Icon name="chevron-right" class="motion-safe:transition-transform group-open:rotate-90" />
+        {highlights.length} highlights
+      </summary>
+      <ul class="mt-part mb-2 list-disc pl-[1.1rem] text-sm marker:text-accent [&>li]:my-[0.2rem]">
+        {highlights.map((h) => (
+          <li>{h.text}</li>
+        ))}
+      </ul>
+      {alsoCovered.length > 0 && (
+        <p class="mb-part text-small">
+          <span class="text-muted">Also covered:</span> {alsoCovered.join(' · ')}
+        </p>
+      )}
+      <TechList label="Tools" items={tech} />
+    </details>
+  )}
+  {writeup && (
+    <MoreLink href={writeup} class="mt-2">
+      {entry.data.writeupLabel ?? 'Read the write-up'}
+    </MoreLink>
+  )}
+</li>

@@ -1,0 +1,6 @@
+{
+  // For svelte-check, which type-checks the Svelte islands (astro check skips .svelte files).
+  // It only needs src/: the unit tests import .astro files, which only astro check can read.
+  "extends": "./tsconfig.json",
+  "include": [".astro/types.d.ts", "src/**/*"]
+}

@@ -1,0 +1,23 @@
+---
+/* The heading row of a section: its offset in accent mono, then the title.
+   Give `offsetFor` (a section id) to have the Shell fill the offset in, or `offset` to show it directly. */
+import { hex } from '../lib/hex';
+import { OFFSET_ATTR } from '../lib/offsets';
+
+interface Props {
+  headingId: string;
+  offsetFor?: string;
+  offset?: number;
+}
+const { headingId, offsetFor, offset } = Astro.props;
+const fill = offsetFor ? { [OFFSET_ATTR]: offsetFor } : {};
+---
+
+<header class="mb-[1.1rem] flex items-baseline gap-3 border-b border-line pb-[0.55rem]">
+  <span class="font-mono text-xs leading-label text-accent tabular-nums" aria-hidden="true" {...fill}>
+    {offset === undefined ? '' : hex(offset)}
+  </span>
+  <h2 id={headingId} class="text-heading font-semibold tracking-[-0.01em]">
+    <slot />
+  </h2>
+</header>

@@ -1,0 +1,63 @@
+---
+/* /experience/[id]: the write-up for an entry whose file has a body (today: amkor).
+   Each `##` heading of the body is a section of the page. */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import ExternalLink from '../../components/ExternalLink.astro';
+import PageHead from '../../components/PageHead.astro';
+import Prose from '../../components/Prose.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import WatchRow from '../../components/WatchRow.astro';
+import WatchTable from '../../components/WatchTable.astro';
+import Highlights from '../../components/writeup/Highlights.astro';
+import { getTimeline } from '../../lib/content';
+import { period } from '../../lib/dates';
+import { hasWriteup } from '../../lib/experience';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+export const getStaticPaths = (async () =>
+  (await getTimeline()).filter(hasWriteup).map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { title, org, orgUrl, logo, team, start, end, summary, tech } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Shell
+  title={`${title} at ${org} — MemDbg`}
+  description={summary ?? `${title} at ${org}.`}
+  module={entry.id}
+  crumbs={[
+    { label: 'memdbg', href: urls.home },
+    { label: 'experience', href: urls.experience },
+    { label: org },
+  ]}
+>
+  <PageHead title={title}>
+    {logo && (
+      <Image
+        slot="aside"
+        src={logo}
+        alt={`${org} logo`}
+        width={120}
+        class="h-auto w-[92px] flex-none rounded-box border border-line bg-white px-[0.65rem] py-2 sm:w-[120px]"
+      />
+    )}
+    <WatchTable class="mt-5">
+      <WatchRow label="period">
+        <time datetime={start}>{period(start, end)}</time>
+      </WatchRow>
+      <WatchRow label="company">{orgUrl ? <ExternalLink href={orgUrl}>{org}</ExternalLink> : org}</WatchRow>
+      {team && <WatchRow label="team">{team}</WatchRow>}
+      <WatchRow label="tools">{tech.join(' · ')}</WatchRow>
+    </WatchTable>
+  </PageHead>
+  <Prose>
+    <Content components={{ h2: SectionHeading, Highlights }} />
+  </Prose>
+</Shell>

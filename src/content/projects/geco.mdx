@@ -1,0 +1,111 @@
+---
+name: GECO
+tagline: Green Efforts on Carbon
+summary: A mobile companion our four-person thesis team built to turn phone habits into weekly reports. I implemented the weekly scoring logic and wrote a C# SDK for Gemini.
+date: 2024-10
+topics: [dotnet, mobile, cv-ai]
+tech: [C#, .NET MAUI, Android, SQLite, Gemini, LLM, MVVM]
+source: https://github.com/MemDbg/Geco
+demo: https://memdbg.dev/GecoWebsiteDeployment/
+demoLabel: Documentation
+features:
+  - name: Chat
+    text: Ask Gemini a question by voice or text and revisit conversations saved on the phone.
+  - name: Search
+    text: Explore sustainability topics with a Gemini overview alongside results from Brave Search.
+  - name: Habit tracking
+    text: Track charging, network activity and device use, then compare weeks when enough data is available.
+caseStudy:
+  logo: ../../assets/projects/geco-logo.png
+  context: Undergraduate thesis
+  screens: [../../assets/projects/geco-chat.webp, ../../assets/projects/geco-report.webp]
+images:
+  - src: ../../assets/projects/geco-chat.webp
+    alt: GECO chat screen
+    caption: Chat
+  - src: ../../assets/projects/geco-search.webp
+    alt: GECO search screen
+    caption: Search
+  - src: ../../assets/projects/geco-report.webp
+    alt: GECO weekly report screen
+    caption: Weekly report
+---
+
+import IconList from '../../components/writeup/IconList.astro';
+import Stats from '../../components/writeup/Stats.astro';
+import Tally from '../../components/writeup/Tally.astro';
+
+{/* Each ## heading starts a section of the page, with its own offset. */}
+
+## Overview
+
+How much can you tell about someone's habits from the way they charge their phone or use mobile data? Our adviser suggested exploring sustainable phone use for our undergraduate thesis. That idea became GECO, short for Green Efforts on Carbon.
+
+My groupmates knew C# already, so I chose .NET MAUI for Android. I worked on the chat interface and SQLite storage. My groupmates and I shared work on device monitoring, search and reports. They also refined the interface, prompts and Gemini settings.
+
+## Weekly score
+
+We designed five reminders around everyday phone habits. Three activities counted toward the weekly score.
+
+<IconList
+  items={[
+    {
+      name: 'Charging',
+      icon: 'battery-charging',
+      text: 'We chose a 20–80% range for the study. Plugging in at 15% flagged a reading, while 20% was inside the range.',
+    },
+    {
+      name: 'Screen time',
+      icon: 'clock',
+      text: 'GECO flagged days with seven or more hours of screen time.',
+    },
+    {
+      name: 'Network use',
+      icon: 'wifi',
+      text: 'The app flagged days when the phone sent more bytes over mobile data than over Wi-Fi in the preceding 24 hours.',
+    },
+  ]}
+/>
+
+Turning on location services or going 24 hours without using GECO's built-in search could also trigger a reminder. Neither affected the score.
+
+Our thesis used Naive Bayes as the starting point. I wrote the C# code that combined the week's counts into two scores, one for habits we classified as sustainable and one for those we classified as unsustainable. I then converted those scores into percentages that added up to 100%.
+
+What if GECO recorded no charging activity all week? GECO skipped weeks with a missing input. If all the readings fell into one group, I used smoothing to keep a single zero from wiping out the other group's score.
+
+Gemini turned the numbers into a weekly report and explained what had changed since the previous week when enough data was available.
+
+## Gemini SDK
+
+I couldn't find a Gemini SDK for C# that did what GECO needed at the time, so I [wrote my own](https://github.com/MemDbg/GoogleGeminiSDK). I built a client that translated .NET chat messages into Gemini requests, kept conversation history and streamed replies back to the app. The library supports file attachments and structured responses. It's available on [NuGet](https://www.nuget.org/packages/GoogleGeminiSDK).
+
+## Data checks
+
+For a week, we logged our phone activity by hand and compared each observation with the label GECO assigned.
+
+<Tally
+  caption="Matched our manual labels"
+  rows={[
+    { label: 'Charging', matches: 9, total: 9 },
+    { label: 'Mobile data', matches: 7, total: 7 },
+    { label: 'Screen time', matches: 7, total: 7 },
+  ]}
+/>
+
+All seven mobile data examples fell into the sustainable category, so we couldn't tell how well GECO would catch the opposite case. These checks didn't measure the accuracy of the combined weekly score.
+
+## Feedback
+
+<Stats
+  items={[
+    { value: '51', label: 'Respondents' },
+    { value: '7', label: 'Departments' },
+    { value: '3.55', label: 'Mean out of 4' },
+  ]}
+/>
+
+We asked respondents to rate GECO on a four-point Likert scale. They evaluated its personalized replies and reminders, how well it helped them spot unsustainable habits, and the chat and search features.
+
+The expert who reviewed our project liked how we used a language model to explain the results and how the custom icons made the weekly report easier to scan. He suggested using stronger color contrast and replacing some of the text with visuals.
+
+He also questioned the phrase "sustainability level." We were giving a broad name to a score based on just three phone habits. He suggested a more precise label and recommended exploring how to estimate carbon savings in future work.

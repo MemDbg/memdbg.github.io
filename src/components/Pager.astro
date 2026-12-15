@@ -1,0 +1,46 @@
+---
+/* Links to the next newer and older item at the foot of a project or post page. */
+import Icon from './Icon.astro';
+
+interface Link {
+  href: string;
+  title: string;
+}
+interface Props {
+  /** Names the navigation for screen readers: "More projects". */
+  label: string;
+  newer?: Link | undefined;
+  older?: Link | undefined;
+}
+const { label, newer, older } = Astro.props;
+const link =
+  'group grid gap-hair rounded-box border border-line bg-panel px-4 py-3 no-underline hover:border-accent';
+const direction = 'inline-flex items-center gap-icon font-mono text-xs leading-label text-muted';
+const title = 'font-semibold group-hover:text-accent';
+---
+
+{(newer || older) && (
+  <nav aria-label={label} class="mb-11 grid gap-3 sm:grid-cols-2">
+    {newer ? (
+      <a href={newer.href} class={link}>
+        <span class={direction}>
+          <Icon name="arrow-left" />
+          Newer
+        </span>
+        <span class={title}>{newer.title}</span>
+      </a>
+    ) : (
+      // Keeps "Older" in the right-hand column.
+      <span class="max-sm:hidden" />
+    )}
+    {older && (
+      <a href={older.href} class:list={[link, 'justify-items-end text-right']}>
+        <span class={direction}>
+          Older
+          <Icon name="arrow-right" />
+        </span>
+        <span class={title}>{older.title}</span>
+      </a>
+    )}
+  </nav>
+)}

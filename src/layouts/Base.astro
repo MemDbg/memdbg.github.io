@@ -1,0 +1,61 @@
+---
+/* The HTML document: <head>, theme, fonts and the skip link. Pages use it through Shell.astro.
+   Scroll padding keeps jump targets clear of the sticky location bar on narrow screens.
+   The link previews (Open Graph, Twitter) all use one image, public/social-card.png (1200×630). */
+import ThemeScript from '../components/ThemeScript.astro';
+import { isoDate } from '../lib/dates';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** For blog posts: previews then show them as articles, with their dates. */
+  article?: { published: Date; updated?: Date | undefined } | undefined;
+  /** Keeps the page out of search results (the 404 page). */
+  noindex?: boolean | undefined;
+}
+
+const { title, description, article, noindex = false } = Astro.props;
+// Pages build to files (projects.html, index.html), and at build time the path says so. The canonical
+// address is the one the sitemap and links use: /projects, /.
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
+const image = new URL('/social-card.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class="scroll-pt-[4.75rem] motion-safe:scroll-smooth sidebar:scroll-pt-6">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    {/* Marks that scripts run, before first paint: controls that need JavaScript (filters) use no-js:hidden. */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="MemDbg" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MemDbg's profile card beside the site's map of sections" />
+    {article && <meta property="article:published_time" content={isoDate(article.published)} />}
+    {article?.updated && <meta property="article:modified_time" content={isoDate(article.updated)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="MemDbg" href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-bg text-base text-text antialiased motion-safe:transition-colors motion-safe:duration-250">
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

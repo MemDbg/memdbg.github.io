@@ -1,0 +1,46 @@
+---
+/* Sets data-theme on <html> before the first paint, so the page never flashes the wrong theme.
+   Order: ?theme=light|dark (one page load, not saved) → saved choice → system setting.
+   window.memdbgTheme.set() saves a choice; the theme toggle (a plain script) uses it. */
+---
+
+<script is:inline>
+  (function () {
+    const root = document.documentElement;
+    const KEY = 'memdbg:theme';
+    const forced = new URLSearchParams(location.search).get('theme');
+    function stored() {
+      try {
+        const v = localStorage.getItem(KEY);
+        return v === 'light' || v === 'dark' ? v : null;
+      } catch {
+        return null; // storage blocked (private mode, disabled cookies)
+      }
+    }
+    function system() {
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      root.style.colorScheme = t;
+    }
+    apply(forced === 'light' || forced === 'dark' ? forced : stored() || system());
+    window.memdbgTheme = {
+      get: function () {
+        return root.getAttribute('data-theme');
+      },
+      set: function (t) {
+        apply(t);
+        try {
+          localStorage.setItem(KEY, t);
+        } catch {
+          // storage blocked: the choice still applies to this page
+        }
+        document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
+      },
+      toggle: function () {
+        this.set(this.get() === 'dark' ? 'light' : 'dark');
+      },
+    };
+  })();
+</script>

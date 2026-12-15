@@ -1,0 +1,18 @@
+---
+/* One link in a short list of related pages (a project's posts, a post's related projects):
+   the title, then a muted line of detail from the slot. Put them in a <ul>. */
+interface Props {
+  href: string;
+  title: string;
+}
+const { href, title } = Astro.props;
+---
+
+<li class="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-line py-2 first:border-t-0 first:pt-0">
+  <a href={href} class="font-medium">
+    {title}
+  </a>
+  <span class="text-sm text-muted">
+    <slot />
+  </span>
+</li>

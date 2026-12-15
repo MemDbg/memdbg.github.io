@@ -1,0 +1,54 @@
+---
+/* A fenced code block in a post (the post page maps `pre` to it): the highlighted code under a bar
+   with its language and a Copy button. Highlighting is Shiki's (src/markdown/code-theme.ts).
+   The Copy button's script is loaded once by the post page. */
+import Icon from '../Icon.astro';
+
+/** How a fence's language (```c) is named on the bar. Unlisted ones show as written. */
+const NAMES: Record<string, string> = {
+  c: 'C',
+  cpp: 'C++',
+  cs: 'C#',
+  csharp: 'C#',
+  py: 'Python',
+  python: 'Python',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  asm: 'Assembly',
+  sh: 'Shell',
+  bash: 'Shell',
+  plaintext: 'Text',
+};
+
+interface Props {
+  /** Set by Astro's Shiki on every highlighted block. */
+  'data-language'?: string;
+}
+const language = Astro.props['data-language'] ?? 'plaintext';
+const name = NAMES[language] ?? language;
+---
+
+<figure data-code class="overflow-hidden rounded-box border border-line bg-sunk">
+  <div class="flex items-center justify-between border-b border-line bg-panel py-hair pr-icon pl-box">
+    <span class="font-mono text-label leading-label tracking-[0.08em] text-muted uppercase">{name}</span>
+    <button
+      type="button"
+      data-copy
+      class="inline-flex min-h-8 cursor-pointer items-center gap-icon rounded-md px-[0.55rem] text-xs leading-label font-medium text-muted hover:bg-sunk hover:text-text"
+    >
+      <Icon name="copy" />
+      <span data-copy-label>Copy</span>
+      <span class="sr-only"> {name} code</span>
+    </button>
+    {/* Announces the result: the button's name changing isn't read out (WCAG 4.1.3). */}
+    <span role="status" class="sr-only" data-copy-status></span>
+  </div>
+  {/* Focusable so keyboard users can scroll a long line (WCAG 2.1.1; axe: scrollable-region-focusable). */}
+  <pre
+    tabindex="0"
+    aria-label={`${name} code`}
+    class="overflow-x-auto px-4 py-box font-mono text-small text-text [tab-size:4]"
+  ><slot /></pre>
+</figure>

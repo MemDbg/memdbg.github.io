@@ -1,0 +1,11 @@
+/** @type {import("prettier").Config} */
+export default {
+  singleQuote: true,
+  printWidth: 110,
+  plugins: ['prettier-plugin-astro', 'prettier-plugin-svelte', 'prettier-plugin-tailwindcss'],
+  overrides: [
+    { files: '*.astro', options: { parser: 'astro' } },
+    { files: '*.svelte', options: { parser: 'svelte' } },
+  ],
+  tailwindStylesheet: './src/styles/global.css',
+};

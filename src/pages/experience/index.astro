@@ -1,0 +1,41 @@
+---
+/* /experience: every work and education entry, newest first, with highlights unfolded. */
+import EmptyState from '../../components/EmptyState.astro';
+import PageHead from '../../components/PageHead.astro';
+import Section from '../../components/Section.astro';
+import TimelineEntry from '../../components/TimelineEntry.astro';
+import { getTimeline } from '../../lib/content';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+const timeline = await getTimeline();
+const groups = [
+  { kind: 'work', title: 'Work' },
+  { kind: 'education', title: 'Education' },
+] as const;
+---
+
+<Shell
+  title="Experience — MemDbg"
+  description="MemDbg's work and education, newest first, with highlights from each."
+  module="experience"
+  crumbs={[{ label: 'memdbg', href: urls.home }, { label: 'experience' }]}
+>
+  <PageHead title="Experience" />
+  {groups.map(({ kind, title }) => {
+    const entries = timeline.filter((entry) => entry.data.kind === kind);
+    return (
+      <Section id={kind} title={title}>
+        {entries.length > 0 ? (
+          <ol>
+            {entries.map((entry) => (
+              <TimelineEntry entry={entry} open />
+            ))}
+          </ol>
+        ) : (
+          <EmptyState>No {kind} entries yet.</EmptyState>
+        )}
+      </Section>
+    );
+  })}
+</Shell>

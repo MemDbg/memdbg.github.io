@@ -1,0 +1,32 @@
+---
+/* An icon from public/icons.svg. Decorative: the text next to it carries the meaning. */
+type Name =
+  | 'github'
+  | 'linkedin'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'arrow-up-right'
+  | 'chevron-down'
+  | 'chevron-right'
+  | 'close'
+  | 'copy'
+  | 'notes'
+  | 'sun'
+  | 'moon'
+  | 'pause'
+  | 'play'
+  | 'battery-charging'
+  | 'clock'
+  | 'wifi';
+
+interface Props {
+  name: Name;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg class:list={['size-[1em] shrink-0', className]} aria-hidden="true" focusable="false">
+  <use href={`/icons.svg#${name}`}></use>
+</svg>

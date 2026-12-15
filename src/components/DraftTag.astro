@@ -1,0 +1,15 @@
+---
+/* The dashed "draft" tag on posts that only show while developing. */
+interface Props {
+  class?: string;
+}
+---
+
+<span
+  class:list={[
+    'inline-block rounded border border-dashed border-line-2 px-[0.35rem] font-mono text-label/[1.5] text-muted',
+    Astro.props.class,
+  ]}
+>
+  draft
+</span>

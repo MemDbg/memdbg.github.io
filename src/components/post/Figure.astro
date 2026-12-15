@@ -1,0 +1,26 @@
+---
+/* <Figure caption="…" image={…} alt="…" /> in a post: an image across the full column, with a
+   caption. Without an image it shows a labelled placeholder box, for drafts. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+type Props = { caption: string } & (
+  { image: ImageMetadata; alt: string } | { image?: undefined; alt?: undefined }
+);
+const { caption, image, alt } = Astro.props;
+---
+
+<figure>
+  {image ? (
+    <Image src={image} alt={alt} class="h-auto w-full rounded-box border border-line" />
+  ) : (
+    <div
+      role="img"
+      aria-label="Figure placeholder"
+      class="grid aspect-[16/7] place-items-center rounded-box border border-dashed border-line-2 bg-sunk"
+    >
+      <span class="font-mono text-xs leading-label tracking-[0.1em] text-muted uppercase">figure</span>
+    </div>
+  )}
+  <figcaption class="mt-[0.45rem] font-mono text-small leading-label text-muted">{caption}</figcaption>
+</figure>

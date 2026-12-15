@@ -1,0 +1,26 @@
+---
+/* <HexDump text="…" /> in a post: the text's bytes as a hex dump (src/lib/hexdump.ts). */
+import { hexdump } from '../../lib/hexdump';
+
+interface Props {
+  text: string;
+}
+const { rows, length } = hexdump(Astro.props.text);
+---
+
+<figure class="overflow-hidden rounded-box border border-line bg-sunk">
+  {/* Each row is one array expression: whitespace in the template would show inside <pre>. */}
+  {/* Focusable so keyboard users can scroll a long line (WCAG 2.1.1; axe: scrollable-region-focusable). */}
+  <pre
+    tabindex="0"
+    aria-label={`Hex dump, ${length} bytes`}
+    class="overflow-x-auto px-4 py-box font-mono text-xs text-text"
+  >{
+      rows.map((row, i) => [
+        i > 0 ? '\n' : '',
+        <span class="text-accent">{row.offset}</span>,
+        `  ${row.bytes}  `,
+        <span class="text-muted">{`|${row.ascii}|`}</span>,
+      ])
+    }</pre>
+</figure>

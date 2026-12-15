@@ -1,0 +1,20 @@
+---
+/* An item's topics as links, by short name, separated by dots: ".NET · Mobile · Vision & AI".
+   Each link opens a list filtered to that topic. */
+import { getInterests } from '../lib/content';
+
+interface Props {
+  topics: { id: string }[];
+  /** The filtered list for a topic: urls.projects or urls.blog. */
+  href: (topic: string) => string;
+}
+const { topics, href } = Astro.props;
+const short = new Map((await getInterests()).map((i) => [i.id, i.data.short]));
+---
+
+{topics.map((topic, i) => (
+  <>
+    {i > 0 && <span aria-hidden="true"> · </span>}
+    <a href={href(topic.id)}>{short.get(topic.id)}</a>
+  </>
+))}

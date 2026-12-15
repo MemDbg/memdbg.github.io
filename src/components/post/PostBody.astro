@@ -1,0 +1,65 @@
+---
+/* The body of a post: its `##` sections (src/markdown/sections.ts), inline code and footnotes.
+   Code blocks, hex dumps and figures style themselves. */
+---
+
+<div class="post-body">
+  <slot />
+</div>
+
+<style>
+  /* :global because the content is the post's rendered MDX, not this component's markup. */
+  .post-body > :global(section) > :global(:not(header)) {
+    margin-bottom: 1rem;
+  }
+  .post-body > :global(section) > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .post-body :global(p) {
+    max-width: 68ch;
+  }
+  /* Inline code. (Preflight already turns off its ligatures.) */
+  .post-body :global(:not(pre) > code) {
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+    background: var(--color-sunk);
+    font: 400 0.875em var(--font-mono);
+  }
+
+  /* Footnotes (GFM): the reference numbers in the text, and the Notes list. */
+  .post-body :global(sup:has(> [data-footnote-ref])) {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+  .post-body :global([data-footnote-ref]) {
+    padding: 0 0.1rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .post-body :global([data-footnote-ref]:hover) {
+    text-decoration: underline;
+  }
+  .post-body :global([data-footnotes] ol) {
+    max-width: 68ch;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+    list-style: decimal;
+  }
+  .post-body :global([data-footnotes] li::marker) {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+  }
+  /* Underlined (V1 has none): next to the note's text, colour alone doesn't mark it as a link (WCAG 1.4.1). */
+  .post-body :global([data-footnote-backref]) {
+    padding: 0 0.2rem;
+    color: var(--color-accent);
+    text-underline-offset: 0.15em;
+  }
+  /* The note or reference a link just jumped to. */
+  .post-body :global(:is([data-footnotes] li:target, sup:has(> :target))) {
+    border-radius: 4px;
+    background: var(--color-accent-soft);
+  }
+</style>

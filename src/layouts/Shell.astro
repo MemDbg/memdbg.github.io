@@ -1,0 +1,56 @@
+---
+/* The page frame every page uses: sidebar, location bar, path row, the page's sections and the EOF footer.
+   It renders the page first, then measures its <Section>s to fill in their offsets and build the map. */
+import LocationBar from '../components/nav/LocationBar.svelte';
+import Footer from '../components/shell/Footer.astro';
+import PathRow, { type Crumb } from '../components/shell/PathRow.astro';
+import Sidebar from '../components/shell/Sidebar.astro';
+import ThemeToggle from '../components/shell/ThemeToggle.astro';
+import { addOffsets } from '../lib/offsets';
+import Base, { type Props as BaseProps } from './Base.astro';
+
+interface Props extends BaseProps {
+  /** Shown before the section name in the location bar: "memdbg!about", "projects!2024". */
+  module: string;
+  home?: boolean;
+  /** Breadcrumb trail; the last crumb is the current page. Leave out on the homepage. */
+  crumbs?: Crumb[];
+}
+const { module, home = false, crumbs = [], ...head } = Astro.props;
+const { html, sections, end } = addOffsets(await Astro.slots.render('default'));
+---
+
+<Base {...head}>
+  <div
+    id="top"
+    class="mx-auto max-w-page sidebar:grid sidebar:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] sidebar:gap-x-gutter sidebar:px-gutter"
+  >
+    <Sidebar home={home} sections={sections} />
+    <nav
+      id="locbar"
+      aria-label="Sections"
+      class="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md sidebar:hidden"
+    >
+      {/* Positioned: the location bar's menu opens below it. */}
+      <div class="relative flex items-center gap-2 px-gutter py-[0.45rem]">
+        {/* client:visible: CSS hides the bar on wide screens, where it then never loads. */}
+        <LocationBar client:visible module={module} sections={sections} />
+        <ThemeToggle compact />
+      </div>
+    </nav>
+    <main
+      id="main"
+      tabindex="-1"
+      class="min-w-0 px-gutter pt-7 pb-10 outline-none sidebar:max-w-content sidebar:px-0 sidebar:pt-8 sidebar:pb-12"
+    >
+      {crumbs.length > 0 && <PathRow crumbs={crumbs} />}
+      <Fragment set:html={html} />
+      <Footer end={end} />
+    </main>
+  </div>
+  <script>
+    /* Whole-row links in lists (.link-row). Loaded here, once, rather than from the row components:
+       Astro writes a component script after its first use, which would split adjacent rows. */
+    import '../scripts/link-rows';
+  </script>
+</Base>

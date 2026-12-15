@@ -1,0 +1,52 @@
+---
+/* The animated banner at the top of the identity card, with a pause button (WCAG 2.2.2).
+   The page loads the 29 KB still frame; the 2.4 MB animation replaces it once everything else has
+   loaded. Without JavaScript, and for visitors who prefer reduced motion, the banner stays still. */
+import Icon from '../Icon.astro';
+import animated from '../../assets/banner.webp';
+import still from '../../assets/banner-still.webp';
+---
+
+<div
+  class="group relative -mx-gutter h-[72px] overflow-hidden bg-banner sidebar:-mx-5 sidebar:h-[76px] sidebar:rounded-t-[11px]"
+  data-banner
+>
+  <img
+    src={still.src}
+    data-animated={animated.src}
+    data-still={still.src}
+    alt=""
+    width={still.width}
+    height={still.height}
+    class="block size-full object-cover"
+  />
+  <button
+    type="button"
+    aria-pressed="false"
+    aria-label="Pause banner animation"
+    class="absolute right-1.5 bottom-1.5 grid size-7 cursor-pointer place-items-center rounded-md bg-black/55 text-[13px] text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 no-js:hidden"
+  >
+    <Icon name="pause" class="in-aria-pressed:hidden" />
+    <Icon name="play" class="hidden in-aria-pressed:block" />
+  </button>
+</div>
+
+<script>
+  for (const banner of document.querySelectorAll<HTMLElement>('[data-banner]')) {
+    const button = banner.querySelector('button');
+    const img = banner.querySelector('img');
+    const { animated, still } = img?.dataset ?? {};
+    if (!button || !img || !animated || !still) continue;
+    const paused = () => button.getAttribute('aria-pressed') === 'true';
+    const show = (pause: boolean) => {
+      button.setAttribute('aria-pressed', String(pause));
+      button.setAttribute('aria-label', `${pause ? 'Play' : 'Pause'} banner animation`);
+      img.src = pause ? still : animated;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(true);
+    // Start the animation after the page's other files, unless the visitor paused it first.
+    if (document.readyState === 'complete') show(paused());
+    else addEventListener('load', () => show(paused()), { once: true });
+    button.addEventListener('click', () => show(!paused()));
+  }
+</script>

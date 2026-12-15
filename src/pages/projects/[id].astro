@@ -1,0 +1,122 @@
+---
+/* /projects/[id]: one project. Overview, features, gallery, any posts about it, then links to
+   the newer and older projects. A body with `##` headings lays out its own sections (starting
+   with `## Overview`); otherwise the whole body is the Overview. A project with `caseStudy` in its
+   frontmatter gets a cover instead of the plain header. */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import DraftTag from '../../components/DraftTag.astro';
+import PageHead from '../../components/PageHead.astro';
+import Pager from '../../components/Pager.astro';
+import CaseStudyHead from '../../components/projects/CaseStudyHead.astro';
+import ProjectFacts from '../../components/projects/ProjectFacts.astro';
+import Prose from '../../components/Prose.astro';
+import RelatedItem from '../../components/RelatedItem.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { postsAbout, readingTime } from '../../lib/blog';
+import { getPosts, getProjects } from '../../lib/content';
+import { isoDate } from '../../lib/dates';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  // Newest first, so the previous project in the list is the newer one.
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, newer: projects[i - 1], older: projects[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, newer, older } = Astro.props;
+const { name, tagline, summary, features, images, caseStudy } = project.data;
+const { Content, headings } = await render(project);
+const ownSections = headings.some((heading) => heading.depth === 2);
+const posts = await getPosts();
+const about = postsAbout(posts, project.id);
+// Screenshots taller than wide (phone apps) sit three to a row instead of one per row.
+const phones = images.every((img) => img.src.height > img.src.width);
+---
+
+<Shell
+  title={`${name} — MemDbg`}
+  description={summary}
+  module={project.id}
+  crumbs={[
+    { label: 'memdbg', href: urls.home },
+    { label: 'projects', href: urls.projects() },
+    { label: name },
+  ]}
+>
+  {caseStudy ? (
+    <CaseStudyHead title={name} tagline={tagline} {...caseStudy}>
+      <ProjectFacts project={project} />
+    </CaseStudyHead>
+  ) : (
+    <PageHead title={name} lede={tagline}>
+      <ProjectFacts project={project} />
+    </PageHead>
+  )}
+
+  {ownSections ? (
+    <Prose>
+      <Content components={{ h2: SectionHeading }} />
+    </Prose>
+  ) : (
+    <Section id="overview" title="Overview">
+      <Prose>
+        <Content />
+      </Prose>
+    </Section>
+  )}
+
+  {features.length > 0 && (
+    <Section id="features" title="Features">
+      <dl>
+        {features.map((feature) => (
+          <div class="grid gap-hair border-t border-dashed border-line py-[0.55rem] first:border-t-0 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+            <dt class="text-[0.9375rem] font-semibold">{feature.name}</dt>
+            <dd>{feature.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )}
+
+  <Section id="gallery" title="Gallery">
+    <div class:list={['grid gap-3', phones && 'max-w-[560px] grid-cols-3 max-sm:gap-2']}>
+      {images.map((img) => (
+        <figure>
+          <Image src={img.src} alt={img.alt} class="h-auto w-full rounded-box border border-line bg-sunk" />
+          {img.caption && (
+            <figcaption class="mt-[0.35rem] font-mono text-xs leading-label text-muted">
+              {img.caption}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
+  </Section>
+
+  {about.length > 0 && (
+    <Section id="posts" title="Posts">
+      <ul>
+        {about.map((post) => (
+          <RelatedItem href={urls.post(post.id)} title={post.data.title}>
+            <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time> ·{' '}
+            {readingTime(post.body)} min read
+            {post.data.draft && <DraftTag class="ml-[0.35rem]" />}
+          </RelatedItem>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Pager
+    label="More projects"
+    newer={newer && { href: urls.project(newer.id), title: newer.data.name }}
+    older={older && { href: urls.project(older.id), title: older.data.name }}
+  />
+</Shell>

@@ -1,0 +1,39 @@
+---
+/* The page GitHub Pages serves for any address with no page. Links are root-relative, so they
+   work whatever the missing address was. Kept out of search results and the sitemap. */
+import PageHead from '../components/PageHead.astro';
+import RelatedItem from '../components/RelatedItem.astro';
+import Section from '../components/Section.astro';
+import { urls } from '../lib/urls';
+import Shell from '../layouts/Shell.astro';
+
+const pages = [
+  { href: urls.home, title: 'Home', detail: 'About me, and a preview of everything else' },
+  { href: urls.projects(), title: 'Projects', detail: 'Individual and team projects' },
+  { href: urls.experience, title: 'Experience', detail: 'Work and education' },
+  { href: urls.credentials, title: 'Credentials', detail: 'Certifications and badges' },
+  { href: urls.blog(), title: 'Blog', detail: 'Posts' },
+];
+---
+
+<Shell
+  title="Page not found — MemDbg"
+  description="There is no page at this address."
+  noindex
+  module="404"
+  crumbs={[{ label: 'memdbg', href: urls.home }, { label: 'not found' }]}
+>
+  <PageHead
+    title="Page not found"
+    lede="Nothing is mapped at this address. The page may have moved, or the link may be mistyped."
+  />
+  <Section id="pages" title="Where to go">
+    <ul>
+      {pages.map((page) => (
+        <RelatedItem href={page.href} title={page.title}>
+          {page.detail}
+        </RelatedItem>
+      ))}
+    </ul>
+  </Section>
+</Shell>

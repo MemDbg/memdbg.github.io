@@ -1,0 +1,20 @@
+---
+/* "C# · .NET MAUI · SQLite": the tools behind an item, in small mono type. */
+interface Props {
+  /** What the list is, for screen readers: "Built with", "Tools", "Topics". */
+  label: string;
+  items: string[];
+  class?: string;
+}
+const { label, items, class: className } = Astro.props;
+---
+
+<p class:list={['font-mono text-xs text-muted', className]}>
+  <span class="sr-only">{label}: </span>
+  {items.map((item, i) => (
+    <>
+      {i > 0 && <span aria-hidden="true"> · </span>}
+      {item}
+    </>
+  ))}
+</p>

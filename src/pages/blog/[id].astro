@@ -1,0 +1,97 @@
+---
+/* /blog/[id]: one post. Each `##` heading of the post is a section, so the offset map doubles as a
+   table of contents; footnotes become a Notes section. Then hand-picked related projects and links
+   to the newer and older posts. Drafts get a page only while developing (`pnpm dev`). */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import DraftTag from '../../components/DraftTag.astro';
+import PageHead from '../../components/PageHead.astro';
+import Pager from '../../components/Pager.astro';
+import RelatedItem from '../../components/RelatedItem.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import TopicLinks from '../../components/TopicLinks.astro';
+import WatchRow from '../../components/WatchRow.astro';
+import WatchTable from '../../components/WatchTable.astro';
+import CodeBlock from '../../components/post/CodeBlock.astro';
+import Figure from '../../components/post/Figure.astro';
+import HexDump from '../../components/post/HexDump.astro';
+import PostBody from '../../components/post/PostBody.astro';
+import { readingTime } from '../../lib/blog';
+import { getPosts, getProjects } from '../../lib/content';
+import { isoDate } from '../../lib/dates';
+import { urls } from '../../lib/urls';
+import Shell from '../../layouts/Shell.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  // Newest first, so the previous post in the list is the newer one.
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, topics, related, draft } = post.data;
+const { Content } = await render(post);
+const projects = new Map((await getProjects()).map((p) => [p.id, p]));
+// Only what the post names, in its order.
+const relatedProjects = related.flatMap((ref) => projects.get(ref.id) ?? []);
+---
+
+<Shell
+  title={`${title} — MemDbg`}
+  description={description}
+  article={{ published: date, updated }}
+  module={post.id}
+  crumbs={[{ label: 'memdbg', href: urls.home }, { label: 'blog', href: urls.blog() }, { label: title }]}
+>
+  <PageHead title={title} lede={description}>
+    {draft && (
+      <p slot="above" class="mb-3 flex items-center gap-2 text-small text-muted">
+        <DraftTag /> Placeholder content. Drafts never publish.
+      </p>
+    )}
+    <WatchTable class="mt-5">
+      <WatchRow label="published">
+        <time datetime={isoDate(date)}>{isoDate(date)}</time>
+      </WatchRow>
+      {updated && (
+        <WatchRow label="updated">
+          <time datetime={isoDate(updated)}>{isoDate(updated)}</time>
+        </WatchRow>
+      )}
+      <WatchRow label="reading">{readingTime(post.body)} min</WatchRow>
+      <WatchRow label="topics">
+        <TopicLinks topics={topics} href={urls.blog} />
+      </WatchRow>
+    </WatchTable>
+  </PageHead>
+
+  <PostBody>
+    <Content components={{ h2: SectionHeading, pre: CodeBlock, HexDump, Figure }} />
+  </PostBody>
+
+  {relatedProjects.length > 0 && (
+    <Section id="related" title="Related">
+      <ul>
+        {relatedProjects.map((project) => (
+          <RelatedItem href={urls.project(project.id)} title={project.data.name}>
+            Project · {project.data.tagline}
+          </RelatedItem>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Pager
+    label="More posts"
+    newer={newer && { href: urls.post(newer.id), title: newer.data.title }}
+    older={older && { href: urls.post(older.id), title: older.data.title }}
+  />
+
+  <script>
+    import '../../scripts/copy-code';
+  </script>
+</Shell>

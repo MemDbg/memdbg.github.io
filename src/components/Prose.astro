@@ -1,0 +1,49 @@
+---
+/* Running text: paragraphs and lists at a readable width. With `lead`, the first paragraph is
+   slightly larger, as an introduction (the homepage's About). Wrap rendered Markdown (<Content />)
+   or plain <p>s in it; Markdown's `##` sections (src/markdown/sections.ts) are styled the same,
+   and `###` headings are subheadings within a section. */
+interface Props {
+  /** Make the first paragraph a larger introduction. Write-ups leave it off: there it reads as a mistake. */
+  lead?: boolean;
+  class?: string | undefined;
+}
+const { lead = false, class: className } = Astro.props;
+---
+
+<div class:list={['prose', lead && 'lead', className]}>
+  <slot />
+</div>
+
+<style>
+  /* :global because the text comes from the slot (often Markdown), not from this component. */
+  .prose > :global(p),
+  .prose > :global(section) > :global(p) {
+    max-width: 62ch;
+    margin-bottom: 0.75rem;
+  }
+  .lead > :global(p:first-child) {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .prose > :global(ul),
+  .prose > :global(section) > :global(ul) {
+    max-width: 62ch;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+  /* `###` subheadings inside a section: the item-title size, so they rank below the section's own header. */
+  .prose :global(h3) {
+    max-width: 62ch;
+    margin: 1.5rem 0 var(--spacing-part);
+    font-size: var(--text-title);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .prose :global(li) {
+    margin-block: 0.35rem;
+  }
+  .prose :global(li::marker) {
+    color: var(--color-accent);
+  }
+</style>

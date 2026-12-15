@@ -1,0 +1,46 @@
+---
+# PLACEHOLDER: a draft that exists to design the post template. Drafts never publish.
+title: 'Placeholder post: template preview'
+description: Stand-in text for designing the post template.
+date: 2026-12-13
+topics: [reversing, systems]
+draft: true
+---
+
+## Introduction
+
+This post is a placeholder. Its paragraphs stand in for real writing, so the template can be checked with every element a post about internals is likely to use: section headings, code, byte listings, footnotes and wide figures.[^1]
+
+Each section heading becomes an entry in the offset map, so the map works as a table of contents. Inline code such as `fgetc` uses the monospace face.
+
+## Code blocks
+
+Code blocks are highlighted, keep their own horizontal scroll on narrow screens, and have a copy button.
+
+```c
+#include <stdio.h>
+
+/* Print the first 16 bytes of a file as hex. */
+int main(int argc, char **argv) {
+    FILE *f = fopen(argv[1], "rb");
+    if (!f) return 1;
+    for (int i = 0, c; i < 16 && (c = fgetc(f)) != EOF; i++)
+        printf("%02x ", c);
+    fclose(f);
+    return 0;
+}
+```
+
+## Byte listings
+
+Byte listings use a hex-dump layout: offset, sixteen bytes in two groups of eight, then the printable characters. The listing below shows the bytes of one line of placeholder text.
+
+<HexDump text={'Placeholder bytes for the hex-dump style.\n'} />
+
+## Figures
+
+Figures can run wider than the text and always carry a caption.
+
+<Figure caption="Figure 1. A wide figure placeholder. A real post would put a diagram or screenshot here." />
+
+[^1]: Footnotes collect at the end of the post, and each one links back to where it was referenced.

@@ -1,0 +1,16 @@
+---
+/* A dashed box saying there is nothing here yet. Wrap a name in <em> to stress it. */
+import Icon from './Icon.astro';
+
+interface Props {
+  icon?: 'notes';
+}
+const { icon } = Astro.props;
+---
+
+<p class="flex items-start gap-[0.65rem] rounded-box border border-dashed border-line-2 px-4 py-box text-sm text-muted [&_em]:font-medium [&_em]:text-text [&_em]:not-italic">
+  {icon && <Icon name={icon} class="mt-[0.2rem]" />}
+  <span>
+    <slot />
+  </span>
+</p>

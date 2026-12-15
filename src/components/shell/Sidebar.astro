@@ -1,0 +1,77 @@
+---
+/* The identity card (banner, avatar, alias, role, links), the offset map and the theme switch.
+   From 901px it is a sticky column beside the page; below that, a header above the location bar
+   (the map and theme switch move into the bar). */
+import { Image } from 'astro:assets';
+import avatar from '../../assets/avatar.png';
+import { site } from '../../data/site';
+import { getCurrentJob } from '../../lib/content';
+import type { NavSection } from '../../lib/offsets';
+import { urls } from '../../lib/urls';
+import ExternalLink from '../ExternalLink.astro';
+import Icon from '../Icon.astro';
+import SectionMap from '../nav/SectionMap.svelte';
+import Banner from './Banner.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  /** On the homepage the alias is the page's <h1>; elsewhere it links home. */
+  home: boolean;
+  sections: NavSection[];
+}
+const { home, sections } = Astro.props;
+const role = (await getCurrentJob())?.data.title;
+const aliasClass =
+  'mt-2 text-[1.375rem] leading-[1.2] font-bold tracking-[-0.025em] sidebar:mt-[0.6rem] sidebar:text-2xl';
+---
+
+<aside
+  aria-label="Profile"
+  class="sidebar:sticky sidebar:top-0 sidebar:flex sidebar:h-dvh sidebar:flex-col sidebar:gap-5 sidebar:self-start sidebar:pt-8 sidebar:pb-5"
+>
+  <div class="grid grid-cols-[auto_1fr] items-end gap-x-4 border-b border-line px-gutter pb-4 sidebar:block sidebar:rounded-card sidebar:border sidebar:bg-panel sidebar:px-5 sidebar:pb-[1.1rem]">
+    <div class="col-span-full">
+      <Banner />
+    </div>
+    <Image
+      src={avatar}
+      alt={site.avatarAlt}
+      width={84}
+      densities={[1, 2]}
+      class="relative row-span-2 -mt-[30px] block size-[76px] self-start rounded-full border-3 border-panel bg-sunk object-cover sidebar:-mt-[42px] sidebar:size-[84px]"
+    />
+    {home ? (
+      <h1 class={aliasClass}>{site.alias}</h1>
+    ) : (
+      <p class={aliasClass}>
+        <a href={urls.home} class="no-underline hover:text-accent">
+          {site.alias}
+        </a>
+      </p>
+    )}
+    {role && <p class="mt-hair text-sm text-muted sidebar:mb-[0.9rem]">{role}</p>}
+    <ul class="col-span-full mt-[0.85rem] flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 sidebar:mt-0 sidebar:grid sidebar:gap-hair">
+      {site.links.map((link) => (
+        <li>
+          <ExternalLink
+            href={link.url}
+            class="flex min-h-9 items-center gap-[0.55rem] py-1 text-sm font-medium no-underline hover:text-accent sidebar:-mx-[0.4rem] sidebar:min-h-8 sidebar:rounded-md sidebar:px-[0.4rem] sidebar:py-[0.35rem] sidebar:hover:bg-sunk sidebar:hover:text-text"
+          >
+            <Icon name={link.id} />
+            <span>{link.label}</span>
+            <span class="ml-1 font-mono text-xs leading-label font-normal text-muted sidebar:ml-auto">
+              {link.handle}
+            </span>
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="hidden sidebar:block">
+    {/* client:visible: CSS hides the map on narrow screens, where it then never loads. */}
+    <SectionMap client:visible sections={sections} />
+  </div>
+  <div class="hidden sidebar:block">
+    <ThemeToggle />
+  </div>
+</aside>

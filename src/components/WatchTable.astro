@@ -1,0 +1,11 @@
+---
+/* A key/value table styled like a debugger's watch window. Fill it with <WatchRow>s. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<dl class:list={['overflow-hidden rounded-box border border-line bg-panel text-sm', className]}>
+  <slot />
+</dl>
